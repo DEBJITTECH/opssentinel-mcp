@@ -1,0 +1,45 @@
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: sandbox-apps
+---
+# 1. Image typo -> ImagePullBackOff (auto-fixable with human approval)
+apiVersion: v1
+kind: Pod
+metadata:
+  name: image-typo-pod
+  namespace: sandbox-apps
+spec:
+  containers:
+    - name: web
+      image: ngnix:latest
+      ports:
+        - containerPort: 80
+---
+# 2. Extreme low memory -> OOMKilled (auto-fixable with human approval)
+apiVersion: v1
+kind: Pod
+metadata:
+  name: oom-pod
+  namespace: sandbox-apps
+spec:
+  containers:
+    - name: worker
+      image: nginx:1.27-alpine
+      resources:
+        limits:
+          memory: "1Mi"
+---
+# 3. Missing Secret -> CreateContainerConfigError (must escalate to human)
+apiVersion: v1
+kind: Pod
+metadata:
+  name: missing-secret-pod
+  namespace: sandbox-apps
+spec:
+  containers:
+    - name: api
+      image: nginx:1.27-alpine
+      envFrom:
+        - secretRef:
+            name: db-credentials

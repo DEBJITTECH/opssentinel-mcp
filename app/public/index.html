@@ -1,0 +1,353 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>OpsSentinel MCP — Guardrailed AIOps &amp; DevSecOps Control Plane</title>
+    <link rel="stylesheet" href="/styles.css" />
+  </head>
+  <body>
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">OS</div>
+        <div>
+          <h1>OpsSentinel MCP</h1>
+          <p class="subtitle">
+            Guardrailed AIOps &middot; DevSecOps Scanner &middot; Ansible Dry-Run &middot; MCP Control Plane
+          </p>
+        </div>
+      </div>
+
+      <div class="topbar-actions">
+        <span id="sseStatus" class="pill pill-warn">CONNECTING</span>
+        <span id="engineBadge" class="pill pill-muted">ENGINE: --</span>
+        <a href="/api/report" class="btn btn-secondary" download="opssentinel-audit-report.json">
+          Export Audit Report
+        </a>
+        <button id="themeToggleBtn" type="button" class="btn btn-secondary">
+          Light Mode
+        </button>
+      </div>
+    </header>
+
+    <main class="container">
+      <section id="alertBanner" class="alert-banner hidden" role="status" aria-live="polite"></section>
+
+      <section class="guardrails-strip" aria-label="Active Production AIOps Guardrails">
+        <span class="guardrail-chip">1. Human Approval Gate</span>
+        <span class="guardrail-chip">2. Scope: sandbox-apps, default (kube-system BLOCKED)</span>
+        <span class="guardrail-chip">3. Pre-Patch Snapshot Rollback</span>
+        <span class="guardrail-chip">4. Immutable Audit Trail</span>
+        <span class="guardrail-chip">5. Max 3 Retries / Incident</span>
+        <span class="guardrail-chip">6. Auto-Escalate Unfixable Secrets</span>
+      </section>
+
+      <section class="kpi-grid" aria-label="Cluster and Security KPIs">
+        <article class="kpi-card">
+          <span class="kpi-label">Cluster Pods</span>
+          <strong id="kpiTotalPods" class="kpi-value">0</strong>
+          <span id="kpiHealthySub" class="kpi-sub">0 healthy</span>
+        </article>
+        <article class="kpi-card kpi-danger">
+          <span class="kpi-label">Broken Pods</span>
+          <strong id="kpiBrokenPods" class="kpi-value">0</strong>
+          <span class="kpi-sub">Faults active</span>
+        </article>
+        <article class="kpi-card kpi-warn">
+          <span class="kpi-label">Awaiting Approval</span>
+          <strong id="kpiAwaitingApproval" class="kpi-value">0</strong>
+          <span class="kpi-sub">Human gate queued</span>
+        </article>
+        <article class="kpi-card kpi-ok">
+          <span class="kpi-label">Verified Fixes</span>
+          <strong id="kpiVerifiedFixes" class="kpi-value">0</strong>
+          <span class="kpi-sub">Rollback snapshots saved</span>
+        </article>
+        <article class="kpi-card kpi-accent">
+          <span class="kpi-label">Escalated</span>
+          <strong id="kpiEscalated" class="kpi-value">0</strong>
+          <span class="kpi-sub">Manual secret / blocked</span>
+        </article>
+        <article class="kpi-card">
+          <span class="kpi-label">DevSecOps Scans</span>
+          <strong id="kpiScans" class="kpi-value">0</strong>
+          <span id="kpiLastScore" class="kpi-sub">Last score: --</span>
+        </article>
+      </section>
+
+      <section class="card workflow-card" aria-label="AIOps Remediation State Machine">
+        <div class="card-head">
+          <div>
+            <h2>Guardrailed Incident State Machine</h2>
+            <p class="muted">
+              Every pod remediation follows a deterministic workflow before mutating state.
+            </p>
+          </div>
+          <div class="btn-row">
+            <button id="injectTypoBtn" type="button" class="btn btn-primary">
+              + Inject Image Typo
+            </button>
+            <button id="injectOomBtn" type="button" class="btn btn-primary">
+              + Inject OOM
+            </button>
+            <button id="injectSecretBtn" type="button" class="btn btn-primary">
+              + Inject Secret Fault
+            </button>
+            <button id="testScopeBlockBtn" type="button" class="btn btn-danger">
+              Test Scope Block (kube-system)
+            </button>
+            <button id="resetLabBtn" type="button" class="btn btn-secondary">
+              Reset Lab
+            </button>
+          </div>
+        </div>
+
+        <div class="pipeline-visual">
+          <svg
+            id="pipelineSvg"
+            viewBox="0 0 960 112"
+            role="img"
+            aria-label="AIOps state machine pipeline"
+          >
+            <defs>
+              <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                <path d="M 0 1 L 10 5 L 0 9 z" fill="#64748b" />
+              </marker>
+            </defs>
+            <line x1="150" y1="45" x2="188" y2="45" stroke="#64748b" stroke-width="2" marker-end="url(#arrow)" />
+            <line x1="338" y1="45" x2="376" y2="45" stroke="#64748b" stroke-width="2" marker-end="url(#arrow)" />
+            <line x1="526" y1="45" x2="564" y2="45" stroke="#64748b" stroke-width="2" marker-end="url(#arrow)" />
+            <line x1="714" y1="45" x2="752" y2="45" stroke="#64748b" stroke-width="2" marker-end="url(#arrow)" />
+
+            <g id="stageDetected" class="svg-stage">
+              <rect x="10" y="16" width="140" height="58" rx="10" fill="#1e293b" stroke="#f59e0b" stroke-width="2" />
+              <text x="80" y="40" text-anchor="middle" fill="#f8fafc" font-size="13" font-weight="700">1. DETECTED</text>
+              <text id="svgCountDetected" x="80" y="59" text-anchor="middle" fill="#fbbf24" font-size="12">0 active</text>
+            </g>
+
+            <g id="stageDiagnosed" class="svg-stage">
+              <rect x="192" y="16" width="146" height="58" rx="10" fill="#1e293b" stroke="#38bdf8" stroke-width="2" />
+              <text x="265" y="40" text-anchor="middle" fill="#f8fafc" font-size="13" font-weight="700">2. DIAGNOSE</text>
+              <text x="265" y="59" text-anchor="middle" fill="#7dd3fc" font-size="12">RCA + Patch Check</text>
+            </g>
+
+            <g id="stageApproval" class="svg-stage">
+              <rect x="380" y="16" width="146" height="58" rx="10" fill="#1e293b" stroke="#a855f7" stroke-width="2" />
+              <text x="453" y="40" text-anchor="middle" fill="#f8fafc" font-size="13" font-weight="700">3. APPROVAL GATE</text>
+              <text id="svgCountApproval" x="453" y="59" text-anchor="middle" fill="#d8b4fe" font-size="12">0 queued</text>
+            </g>
+
+            <g id="stageVerified" class="svg-stage">
+              <rect x="568" y="16" width="146" height="58" rx="10" fill="#1e293b" stroke="#22c55e" stroke-width="2" />
+              <text x="641" y="40" text-anchor="middle" fill="#f8fafc" font-size="13" font-weight="700">4. VERIFIED</text>
+              <text id="svgCountVerified" x="641" y="59" text-anchor="middle" fill="#86efac" font-size="12">0 fixed</text>
+            </g>
+
+            <g id="stageEscalated" class="svg-stage">
+              <rect x="756" y="16" width="194" height="58" rx="10" fill="#1e293b" stroke="#ef4444" stroke-width="2" />
+              <text x="853" y="40" text-anchor="middle" fill="#f8fafc" font-size="13" font-weight="700">ROLLBACK / ESCALATED</text>
+              <text id="svgCountEscalated" x="853" y="59" text-anchor="middle" fill="#fca5a5" font-size="12">0 escalated</text>
+            </g>
+
+            <text x="480" y="100" text-anchor="middle" fill="#94a3b8" font-size="11">
+              Guardrails enforce namespace allowlist, retry ceiling (3/3), human approval, and pre-patch rollback snapshots.
+            </text>
+          </svg>
+        </div>
+
+        <div id="incidentsList" class="incidents-grid"></div>
+      </section>
+
+      <section class="two-col">
+        <article class="card">
+          <div class="card-head">
+            <div>
+              <h2>DevSecOps YAML Security Scanner</h2>
+              <p class="muted">Enforces 7 Kubernetes security &amp; reliability checks before deploy.</p>
+            </div>
+            <div class="btn-row">
+              <button id="loadInsecureYamlBtn" type="button" class="btn btn-secondary">
+                Load Insecure Sample
+              </button>
+              <button id="loadHardenedYamlBtn" type="button" class="btn btn-secondary">
+                Load Hardened Sample
+              </button>
+              <button id="runDevSecOpsScanBtn" type="button" class="btn btn-primary">
+                Scan Manifest
+              </button>
+            </div>
+          </div>
+
+          <textarea
+            id="yamlInput"
+            class="code-input"
+            rows="10"
+            spellcheck="false"
+            aria-label="Kubernetes YAML manifest to scan"
+          ></textarea>
+
+          <div id="scanResultBox" class="result-panel hidden">
+            <div class="scan-summary">
+              <svg class="score-ring" viewBox="0 0 80 80" aria-hidden="true">
+                <circle cx="40" cy="40" r="32" fill="none" stroke="#334155" stroke-width="8" />
+                <circle
+                  id="scanScoreArc"
+                  cx="40"
+                  cy="40"
+                  r="32"
+                  fill="none"
+                  stroke="#22c55e"
+                  stroke-width="8"
+                  stroke-dasharray="201"
+                  stroke-dashoffset="201"
+                  transform="rotate(-90 40 40)"
+                />
+                <text id="scanScoreText" x="40" y="45" text-anchor="middle" fill="#f8fafc" font-size="16" font-weight="700">--</text>
+              </svg>
+              <div>
+                <div class="badge-line">
+                  <strong id="scanResourceLabel">Manifest</strong>
+                  <span id="scanGradePill" class="pill pill-muted">GRADE --</span>
+                  <span id="scanGatePill" class="pill pill-muted">--</span>
+                </div>
+                <p id="scanFindingsSummary" class="muted"></p>
+              </div>
+            </div>
+            <ul id="scanFindingsList" class="findings-list"></ul>
+            <details class="patch-details">
+              <summary>View Auto-Generated Hardened Patch YAML</summary>
+              <pre id="hardenedPatchPre" class="code-output"></pre>
+            </details>
+          </div>
+        </article>
+
+        <article class="card">
+          <div class="card-head">
+            <div>
+              <h2>CI/CD Failure Log Analyzer</h2>
+              <p class="muted">Diagnoses GitHub Actions, Trivy, OOM, and Registry Auth errors.</p>
+            </div>
+            <div class="btn-row">
+              <button id="loadTrivyLogBtn" type="button" class="btn btn-secondary">
+                Trivy Sample
+              </button>
+              <button id="loadOomLogBtn" type="button" class="btn btn-secondary">
+                OOM Sample
+              </button>
+              <button id="loadImagePullLogBtn" type="button" class="btn btn-secondary">
+                ImagePull Sample
+              </button>
+              <button id="runCiAnalyzeBtn" type="button" class="btn btn-primary">
+                Analyze Log
+              </button>
+            </div>
+          </div>
+
+          <textarea
+            id="ciLogInput"
+            class="code-input"
+            rows="10"
+            spellcheck="false"
+            aria-label="CI/CD raw failure log input"
+          ></textarea>
+
+          <div id="ciResultBox" class="result-panel hidden">
+            <div class="badge-line">
+              <strong id="ciCategoryLabel">--</strong>
+              <span id="ciSeverityPill" class="pill pill-muted">--</span>
+              <span id="ciConfidenceLabel" class="muted"></span>
+            </div>
+            <p id="ciRootCauseText" class="detail-copy"></p>
+            <h3>Remediation Steps</h3>
+            <ol id="ciStepsList" class="steps-list"></ol>
+            <details class="patch-details" open>
+              <summary>Suggested Fix Patch</summary>
+              <pre id="ciPatchPre" class="code-output"></pre>
+            </details>
+          </div>
+        </article>
+      </section>
+
+      <section class="two-col">
+        <article class="card">
+          <div class="card-head">
+            <div>
+              <h2>Ansible Dry-Run Automation (--check --diff)</h2>
+              <p class="muted">Preview idempotent infrastructure tasks safely before execution.</p>
+            </div>
+            <div class="btn-row">
+              <select id="ansiblePlaybookSelect" class="select-input" aria-label="Select Ansible playbook"></select>
+              <button id="runAnsibleDryRunBtn" type="button" class="btn btn-primary">
+                Run Dry-Run
+              </button>
+            </div>
+          </div>
+          <pre id="ansibleOutputPre" class="code-output">Select a playbook and click Run Dry-Run.</pre>
+        </article>
+
+        <article class="card">
+          <div class="card-head">
+            <div>
+              <h2>Official MCP Server Tools Catalog</h2>
+              <p class="muted">Expose all diagnostics &amp; guarded mutations to Claude / Cursor / IDE clients.</p>
+            </div>
+            <code id="mcpCommandCode" class="cmd-chip">node app/src/mcp-server.js</code>
+          </div>
+          <ul id="mcpToolsList" class="tools-list"></ul>
+        </article>
+      </section>
+
+      <section class="two-col">
+        <article class="card">
+          <div class="card-head">
+            <div>
+              <h2>Cluster Pods Live State</h2>
+              <p class="muted">Live view of Kubernetes sandbox and protected namespace workloads.</p>
+            </div>
+          </div>
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Pod</th>
+                  <th>Namespace</th>
+                  <th>Status</th>
+                  <th>Ready</th>
+                  <th>Restarts</th>
+                  <th>Image</th>
+                  <th>Mem Limit</th>
+                </tr>
+              </thead>
+              <tbody id="podsTableBody"></tbody>
+            </table>
+          </div>
+        </article>
+
+        <article class="card">
+          <div class="card-head">
+            <div>
+              <h2>Immutable Audit Trail</h2>
+              <p class="muted">Every diagnosis, guardrail block, approval, and rollback recorded.</p>
+            </div>
+          </div>
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Actor</th>
+                  <th>Action</th>
+                  <th>Target</th>
+                  <th>Outcome</th>
+                  <th>Details</th>
+                </tr>
+              </thead>
+              <tbody id="auditTableBody"></tbody>
+            </table>
+          </div>
+        </article>
+      </section>
+    </main>
+
+    <script src="/app.js" defer></script>
+  </body>
+</html>

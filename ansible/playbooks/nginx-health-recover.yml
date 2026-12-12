@@ -1,0 +1,13 @@
+---
+- name: Validate and Reload Nginx Reverse Proxy
+  hosts: web_nodes
+  become: true
+  tasks:
+    - name: Test Nginx configuration syntax before reload
+      ansible.builtin.command: nginx -t
+      changed_when: false
+
+    - name: Gracefully reload Nginx service
+      ansible.builtin.service:
+        name: nginx
+        state: reloaded

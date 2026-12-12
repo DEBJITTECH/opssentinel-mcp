@@ -1,0 +1,53 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1100 320" width="1100" height="320" role="img" aria-label="OpsSentinel MCP Banner">
+  <defs>
+    <linearGradient id="bgGrad" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#090d1a" />
+      <stop offset="55%" stop-color="#0f172a" />
+      <stop offset="100%" stop-color="#172554" />
+    </linearGradient>
+    <linearGradient id="accentGrad" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#38bdf8" />
+      <stop offset="100%" stop-color="#a855f7" />
+    </linearGradient>
+  </defs>
+
+  <rect width="1100" height="320" rx="18" fill="url(#bgGrad)" stroke="#1e293b" stroke-width="2" />
+
+  <rect x="44" y="42" width="64" height="64" rx="14" fill="url(#accentGrad)" />
+  <text x="76" y="83" text-anchor="middle" fill="#090d1a" font-family="Segoe UI, Arial, sans-serif" font-size="28" font-weight="800">OS</text>
+
+  <text x="128" y="68" fill="#f8fafc" font-family="Segoe UI, Arial, sans-serif" font-size="34" font-weight="800">
+    OpsSentinel MCP
+  </text>
+  <text x="128" y="98" fill="#94a3b8" font-family="Segoe UI, Arial, sans-serif" font-size="16">
+    Guardrailed Agentic AIOps &amp; DevSecOps Control Plane for Kubernetes, Ansible &amp; CI/CD
+  </text>
+
+  <rect x="44" y="136" width="236" height="142" rx="12" fill="#111827" stroke="#38bdf8" stroke-width="1.5" />
+  <text x="64" y="166" fill="#38bdf8" font-family="Segoe UI, Arial, sans-serif" font-size="15" font-weight="700">1. Official MCP Server</text>
+  <text x="64" y="192" fill="#cbd5e1" font-family="Segoe UI, Arial, sans-serif" font-size="13">7 typed tools over stdio</text>
+  <text x="64" y="214" fill="#cbd5e1" font-family="Segoe UI, Arial, sans-serif" font-size="13">scan_cluster_pods, diagnose</text>
+  <text x="64" y="236" fill="#cbd5e1" font-family="Segoe UI, Arial, sans-serif" font-size="13">approve_and_apply_fix, rollback</text>
+  <text x="64" y="258" fill="#94a3b8" font-family="Segoe UI, Arial, sans-serif" font-size="12">@modelcontextprotocol/sdk</text>
+
+  <rect x="302" y="136" width="236" height="142" rx="12" fill="#111827" stroke="#a855f7" stroke-width="1.5" />
+  <text x="322" y="166" fill="#c084fc" font-family="Segoe UI, Arial, sans-serif" font-size="15" font-weight="700">2. 6 Production Guardrails</text>
+  <text x="322" y="192" fill="#cbd5e1" font-family="Segoe UI, Arial, sans-serif" font-size="13">Human approval gate</text>
+  <text x="322" y="214" fill="#cbd5e1" font-family="Segoe UI, Arial, sans-serif" font-size="13">kube-system blocked (403)</text>
+  <text x="322" y="236" fill="#cbd5e1" font-family="Segoe UI, Arial, sans-serif" font-size="13">Before-snapshot rollback</text>
+  <text x="322" y="258" fill="#94a3b8" font-family="Segoe UI, Arial, sans-serif" font-size="12">Max 3 retries &amp; audit trail</text>
+
+  <rect x="560" y="136" width="236" height="142" rx="12" fill="#111827" stroke="#22c55e" stroke-width="1.5" />
+  <text x="580" y="166" fill="#4ade80" font-family="Segoe UI, Arial, sans-serif" font-size="15" font-weight="700">3. DevSecOps + CI RCA</text>
+  <text x="580" y="192" fill="#cbd5e1" font-family="Segoe UI, Arial, sans-serif" font-size="13">7 Kubernetes YAML rules</text>
+  <text x="580" y="214" fill="#cbd5e1" font-family="Segoe UI, Arial, sans-serif" font-size="13">Score / Grade + Hardened YAML</text>
+  <text x="580" y="236" fill="#cbd5e1" font-family="Segoe UI, Arial, sans-serif" font-size="13">CI log diagnosis (Trivy, OOM)</text>
+  <text x="580" y="258" fill="#94a3b8" font-family="Segoe UI, Arial, sans-serif" font-size="12">Exportable JSON audit report</text>
+
+  <rect x="818" y="136" width="238" height="142" rx="12" fill="#111827" stroke="#f59e0b" stroke-width="1.5" />
+  <text x="838" y="166" fill="#fbbf24" font-family="Segoe UI, Arial, sans-serif" font-size="15" font-weight="700">4. Ansible + Live SSE UI</text>
+  <text x="838" y="192" fill="#cbd5e1" font-family="Segoe UI, Arial, sans-serif" font-size="13">--check --diff playbook preview</text>
+  <text x="838" y="214" fill="#cbd5e1" font-family="Segoe UI, Arial, sans-serif" font-size="13">PostgreSQL persistence</text>
+  <text x="838" y="236" fill="#cbd5e1" font-family="Segoe UI, Arial, sans-serif" font-size="13">Real-time SSE state updates</text>
+  <text x="838" y="258" fill="#94a3b8" font-family="Segoe UI, Arial, sans-serif" font-size="12">Strict CSP &amp; non-root Docker</text>
+</svg>

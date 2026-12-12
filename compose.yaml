@@ -1,0 +1,64 @@
+services:
+  database:
+    image: postgres:16-alpine
+    container_name: opssentinel-database
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-opssentinel}
+      POSTGRES_USER: ${POSTGRES_USER:-sentinel_app}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-change_me_local_dev_only}
+    volumes:
+      - opssentinel_pgdata:/var/lib/postgresql/data
+    networks:
+      - backend_net
+    security_opt:
+      - no-new-privileges:true
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-sentinel_app} -d ${POSTGRES_DB:-opssentinel}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 10s
+
+  opssentinel:
+    build:
+      context: ./app
+      dockerfile: Dockerfile
+    container_name: opssentinel-app
+    restart: unless-stopped
+    depends_on:
+      database:
+        condition: service_healthy
+    ports:
+      - "${APP_PORT:-8088}:8088"
+    environment:
+      NODE_ENV: ${NODE_ENV:-production}
+      PORT: 8088
+      STORAGE_MODE: ${STORAGE_MODE:-postgres}
+      ALLOWED_NAMESPACES: ${ALLOWED_NAMESPACES:-sandbox-apps,default}
+      PROTECTED_NAMESPACES: ${PROTECTED_NAMESPACES:-kube-system,kube-public,kube-node-lease,prod-db}
+      ANSIBLE_PLAYBOOKS_DIR: /ansible/playbooks
+      DATABASE_URL: postgres://${POSTGRES_USER:-sentinel_app}:${POSTGRES_PASSWORD:-change_me_local_dev_only}@database:5432/${POSTGRES_DB:-opssentinel}
+    volumes:
+      - ./ansible:/ansible:ro
+    networks:
+      - frontend_net
+      - backend_net
+    security_opt:
+      - no-new-privileges:true
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:8088/readyz').then(r => process.exit(r.ok ? 0 : 1)).catch(() => process.exit(1))" ]
+      interval: 10s
+      timeout: 3s
+      retries: 5
+      start_period: 10s
+
+networks:
+  frontend_net:
+    driver: bridge
+  backend_net:
+    driver: bridge
+    internal: true
+
+volumes:
+  opssentinel_pgdata:

@@ -1,0 +1,62 @@
+name: OpsSentinel DevSecOps CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  lint-and-test:
+    name: Lint, Test & MCP Verification
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: app
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: app/package-lock.json
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Syntax check backend and UI scripts
+        run: |
+          npm run lint
+          node --check public/app.js
+
+      - name: Run unit, HTTP, SSE, and MCP test suite
+        run: npm test
+
+  container-and-security-scan:
+    name: Compose Validation, Docker Build & Trivy Scan
+    runs-on: ubuntu-latest
+    needs: lint-and-test
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Validate Docker Compose config
+        run: docker compose -f compose.yaml config --quiet
+
+      - name: Build OpsSentinel container image
+        run: docker build -t opssentinel-mcp:ci ./app
+
+      - name: Trivy vulnerability scan (filesystem)
+        uses: aquasecurity/trivy-action@0.28.0
+        with:
+          scan-type: fs
+          scan-ref: .
+          severity: CRITICAL,HIGH
+          exit-code: "1"
+          ignore-unfixed: true
