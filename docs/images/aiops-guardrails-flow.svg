@@ -52,6 +52,6 @@
     Immutable PostgreSQL Audit Trail &amp; Real-Time SSE Stream
   </text>
   <text x="56" y="378" fill="#94a3b8" font-family="Segoe UI, Arial, sans-serif" font-size="12">
-    Database runs on isolated internal backend_net &middot; All YAML scans, CI analyses, Ansible dry-runs, approvals, and rollbacks logged
+    Database runs on isolated internal backend_net &#183; All YAML scans, CI analyses, Ansible dry-runs, approvals, and rollbacks logged
   </text>
 </svg>
